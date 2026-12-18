@@ -27,7 +27,11 @@ EMPTY_STANDBY_LIST = LIB_FOLDER / 'EmptyStandbyList.exe'
 RAMMAP_EXE = LIB_FOLDER / 'RAMMap.exe'
 
 # App version
+<<<<<<< HEAD
 APP_VERSION = "2.5.0"
+=======
+APP_VERSION = "2.4.0"
+>>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
 
 # Logging
 LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO')

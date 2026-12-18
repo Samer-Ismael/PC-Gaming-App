@@ -6,9 +6,14 @@
     <meta name="theme-color" content="#0b0d12">
     <meta name="description" content="PC Gaming Monitor — live system metrics and remote control">
     <title>PC Gaming Monitor</title>
+<<<<<<< HEAD
     <link rel="icon" href="/static/icon.png" type="image/png">
     <link rel="apple-touch-icon" href="/static/icon.png">
     <link rel="stylesheet" href="/static/style.css?v=2.5.4">
+=======
+    <link rel="icon" href="{{ url_for('favicon') }}" type="image/png">
+    <link rel="stylesheet" href="/static/style.css">
+>>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
 </head>
 <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -128,7 +133,11 @@
     <div class="app">
         <aside class="sidebar">
             <div class="brand">
+<<<<<<< HEAD
                 <img class="brand-logo" src="/static/icon.png" alt="PC Gaming Monitor">
+=======
+                <svg class="ico"><use href="#i-overview"/></svg>
+>>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
                 <div>
                     <strong>PC Gaming</strong>
                     <span>Monitor</span>
@@ -149,7 +158,10 @@
 
         <div class="shell">
             <header class="topbar">
+<<<<<<< HEAD
                 <img class="brand-logo top-logo" src="/static/icon.png" alt="">
+=======
+>>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
                 <button class="icon-btn mobile-only" id="open-more" title="Menu" aria-label="Menu">
                     <svg class="ico"><use href="#i-menu"/></svg>
                 </button>
@@ -172,6 +184,7 @@
                             <button data-action="restart" class="warn"><svg class="ico"><use href="#i-restart"/></svg> Restart</button>
                             <button data-action="shutdown" class="danger"><svg class="ico"><use href="#i-power"/></svg> Shutdown</button>
                             <button data-action="exit"><svg class="ico"><use href="#i-close"/></svg> Close app</button>
+<<<<<<< HEAD
                         </div>
                     </div>
                 </div>
@@ -511,6 +524,266 @@
 
                 <section class="view" id="view-system">
                     <div id="system-info-content" class="sys-layout">Loading…</div>
+=======
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <button id="update-message" class="update-banner" hidden>
+                <svg class="ico"><use href="#i-download"/></svg>
+                <span>New version available — tap to update</span>
+            </button>
+
+            <main class="content">
+                <section class="view active" id="view-overview">
+                    <div class="gauges">
+                        <article class="gauge-card" data-metric="cpu">
+                            <div class="gauge" id="gauge-cpu"></div>
+                            <div class="gauge-meta">
+                                <h3>CPU</h3>
+                                <p class="gauge-name" id="ov-cpu-name">—</p>
+                                <p class="gauge-sub"><span id="ov-cpu-temp">—</span> · <span id="ov-cpu-freq">—</span></p>
+                            </div>
+                        </article>
+                        <article class="gauge-card" data-metric="gpu">
+                            <div class="gauge" id="gauge-gpu"></div>
+                            <div class="gauge-meta">
+                                <h3>GPU</h3>
+                                <p class="gauge-name" id="ov-gpu-name">—</p>
+                                <p class="gauge-sub"><span id="ov-gpu-temp">—</span> · <span id="ov-gpu-mem">—</span></p>
+                            </div>
+                        </article>
+                        <article class="gauge-card" data-metric="ram">
+                            <div class="gauge" id="gauge-ram"></div>
+                            <div class="gauge-meta">
+                                <h3>Memory</h3>
+                                <p class="gauge-name" id="ov-ram-used">—</p>
+                                <p class="gauge-sub"><span id="ov-ram-avail">—</span> available</p>
+                            </div>
+                        </article>
+                        <article class="gauge-card" data-metric="disk">
+                            <div class="gauge" id="gauge-disk"></div>
+                            <div class="gauge-meta">
+                                <h3>Disk <span id="ov-disk-label"></span></h3>
+                                <p class="gauge-name" id="ov-disk-free">—</p>
+                                <p class="gauge-sub"><span id="ov-disk-rw">—</span></p>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="overview-grid">
+                        <article class="card">
+                            <header class="card-head">
+                                <h2>Network</h2>
+                                <span class="muted" id="ov-net-totals">—</span>
+                            </header>
+                            <div class="net-live">
+                                <div><svg class="ico down"><use href="#i-down"/></svg><strong id="ov-net-down">—</strong><span>Download</span></div>
+                                <div><svg class="ico up"><use href="#i-up"/></svg><strong id="ov-net-up">—</strong><span>Upload</span></div>
+                            </div>
+                            <canvas id="net-spark" class="spark" width="600" height="72"></canvas>
+                        </article>
+                        <article class="card">
+                            <header class="card-head">
+                                <h2>Top processes</h2>
+                                <button class="text-btn" data-view="processes">View all</button>
+                            </header>
+                            <div id="ov-processes" class="proc-mini">Loading…</div>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="view" id="view-performance">
+                    <div class="perf-grid">
+                        <article class="card">
+                            <header class="card-head"><h2>CPU</h2><span class="muted" id="perf-cpu-name">—</span></header>
+                            <div class="stat-row"><span>Usage</span><strong id="cpu-usage">—</strong></div>
+                            <div class="bar"><i id="cpu-usage-bar"></i></div>
+                            <div class="stat-row"><span>Temperature</span><strong id="cpu-temperature">—</strong></div>
+                            <div class="stat-row"><span>Clock</span><strong id="cpu-frequency-current">—</strong></div>
+                            <div class="stat-row"><span>Base clock</span><strong id="cpu-frequency-base">—</strong></div>
+                            <div class="stat-row"><span>Cores / threads</span><strong id="cpu-cores">—</strong></div>
+                            <div class="core-bars" id="cpu-cores-bars"></div>
+                        </article>
+                        <article class="card">
+                            <header class="card-head"><h2>GPU</h2><span class="muted" id="gpu-name">—</span></header>
+                            <div class="stat-row"><span>Utilization</span><strong id="gpu-utilization">—</strong></div>
+                            <div class="bar"><i id="gpu-util-bar"></i></div>
+                            <div class="stat-row"><span>Temperature</span><strong id="gpu-temperature">—</strong></div>
+                            <div class="stat-row"><span>VRAM</span><strong id="gpu-memory">—</strong></div>
+                            <div class="bar"><i id="gpu-mem-bar"></i></div>
+                            <div class="stat-row"><span>Clock</span><strong id="gpu-clock">—</strong></div>
+                            <div class="stat-row"><span>Power</span><strong id="gpu-power">—</strong></div>
+                            <div class="stat-row"><span>Fan</span><strong id="gpu-fan">—</strong></div>
+                        </article>
+                        <article class="card">
+                            <header class="card-head"><h2>Memory</h2></header>
+                            <div class="stat-row"><span>Used</span><strong id="ram-usage">—</strong></div>
+                            <div class="bar"><i id="ram-usage-bar"></i></div>
+                            <div class="stat-row"><span>In use</span><strong id="ram-used">—</strong></div>
+                            <div class="stat-row"><span>Available</span><strong id="ram-available">—</strong></div>
+                            <div class="stat-row"><span>Installed</span><strong id="ram-total">—</strong></div>
+                            <button class="btn" id="clear-cache">Clear standby memory</button>
+                            <p id="loading-message" class="status-msg" hidden></p>
+                        </article>
+                        <article class="card span-2">
+                            <header class="card-head">
+                                <h2>Disks</h2>
+                                <button class="btn ghost" id="clear-temp-files">Clear temp files</button>
+                            </header>
+                            <p id="disk-loading-message" class="status-msg" hidden></p>
+                            <div class="stat-row"><span>Read / write</span><strong id="disk-rw">—</strong></div>
+                            <div id="disk-list" class="disk-list">Loading…</div>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="view" id="view-processes">
+                    <article class="card">
+                        <header class="card-head">
+                            <h2>Processes</h2>
+                            <div class="seg" id="proc-sort">
+                                <button class="active" data-sort="cpu">CPU</button>
+                                <button data-sort="memory">Memory</button>
+                            </div>
+                        </header>
+                        <div id="processes-list" class="proc-list">Loading…</div>
+                    </article>
+                </section>
+
+                <section class="view" id="view-network">
+                    <div class="perf-grid">
+                        <article class="card">
+                            <header class="card-head"><h2>Live traffic</h2></header>
+                            <div class="net-live large">
+                                <div><svg class="ico down"><use href="#i-down"/></svg><strong id="network-download-speed">—</strong><span>Download</span></div>
+                                <div><svg class="ico up"><use href="#i-up"/></svg><strong id="network-upload-speed">—</strong><span>Upload</span></div>
+                            </div>
+                            <div class="stat-row"><span>Total received</span><strong id="network-received">—</strong></div>
+                            <div class="stat-row"><span>Total sent</span><strong id="network-sent">—</strong></div>
+                        </article>
+                        <article class="card">
+                            <header class="card-head"><h2>Speed test</h2></header>
+                            <div class="stat-row"><span>Download</span><strong id="down-speed">—</strong></div>
+                            <div class="stat-row"><span>Upload</span><strong id="up-speed">—</strong></div>
+                            <div class="stat-row"><span>Ping</span><strong id="ping">—</strong></div>
+                            <button class="btn" id="start-speed-test">Run speed test</button>
+                            <p id="speed-test" class="status-msg" hidden></p>
+                        </article>
+                        <article class="card span-2">
+                            <header class="card-head"><h2>Active connections</h2></header>
+                            <div id="network-connections-list" class="conn-list">Loading…</div>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="view" id="view-media">
+                    <article class="card">
+                        <header class="card-head"><h2>Now playing</h2></header>
+                        <div class="media-buttons-container">
+                            <button onclick="sendCommand('prev_track')" title="Previous">
+                                <svg class="ico"><use href="#i-prev"/></svg>
+                            </button>
+                            <button class="play" onclick="sendCommand('play_pause')" title="Play / Pause">
+                                <svg class="ico"><use href="#i-media"/></svg>
+                            </button>
+                            <button onclick="sendCommand('next_track')" title="Next">
+                                <svg class="ico"><use href="#i-next"/></svg>
+                            </button>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <header class="card-head"><h2>App volume</h2></header>
+                        <div id="volume-controls-container" class="volume-controls-container">
+                            <p class="muted center">Loading audio sessions…</p>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="view" id="view-remote">
+                    <article class="card">
+                        <header class="card-head">
+                            <h2>Remote desktop</h2>
+                            <div class="inline-actions">
+                                <button id="start-remote-desktop" class="btn">Start</button>
+                                <button id="stop-remote-desktop" class="btn danger" hidden>Stop</button>
+                            </div>
+                        </header>
+                        <div id="remote-desktop-container" hidden>
+                            <div id="remote-desktop-viewer">
+                                <canvas id="remote-desktop-canvas"></canvas>
+                                <div id="remote-desktop-status">Connecting…</div>
+                            </div>
+                            <div class="touchpad-controller">
+                                <div class="touchpad-header">
+                                    <div class="cursor-info">
+                                        <svg class="ico"><use href="#i-mouse"/></svg>
+                                        <span>Cursor: <span id="remote-cursor-position">0, 0</span></span>
+                                    </div>
+                                    <div class="touchpad-mode" id="touchpad-mode-indicator">Move</div>
+                                </div>
+                                <div id="touchpad-area" class="touchpad-area">
+                                    <div id="touchpad-indicator" class="touchpad-indicator"></div>
+                                    <div class="touchpad-center-dot"></div>
+                                </div>
+                                <div class="touchpad-controls">
+                                    <div class="touchpad-side-controls">
+                                        <div id="touchpad-left-click" class="touchpad-click-zone left-click"><span>Left</span></div>
+                                        <div id="touchpad-right-click" class="touchpad-click-zone right-click"><span>Right</span></div>
+                                    </div>
+                                    <div class="touchpad-center-controls">
+                                        <div id="touchpad-mode-toggle" class="touchpad-mode-button">
+                                            <span id="mode-text">Move</span>
+                                        </div>
+                                    </div>
+                                    <div class="touchpad-side-controls">
+                                        <div id="touchpad-scroll-up" class="touchpad-scroll-zone scroll-up"><span>Up</span></div>
+                                        <div id="touchpad-scroll-down" class="touchpad-scroll-zone scroll-down"><span>Down</span></div>
+                                    </div>
+                                </div>
+                                <div class="touchpad-keyboard">
+                                    <input type="text" id="remote-keyboard-input" class="touchpad-keyboard-input" placeholder="Type text or a key name…">
+                                    <button id="remote-send-key" class="touchpad-send-button" aria-label="Send">
+                                        <svg class="ico"><use href="#i-send"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="view" id="view-files">
+                    <article class="card">
+                        <header class="card-head"><h2>File explorer</h2></header>
+                        <div class="file-explorer-controls">
+                            <div class="file-explorer-nav">
+                                <button id="file-explorer-back" class="btn ghost" title="Back">
+                                    <svg class="ico"><use href="#i-back"/></svg> Back
+                                </button>
+                                <button id="file-explorer-home" class="btn ghost" title="Home">
+                                    <svg class="ico"><use href="#i-home"/></svg> Home
+                                </button>
+                            </div>
+                            <div class="file-explorer-path-container">
+                                <input type="text" id="file-explorer-path" value="~" class="file-explorer-path-input" placeholder="Path">
+                                <button id="file-explorer-go" class="btn" title="Go">Go</button>
+                            </div>
+                        </div>
+                        <div id="file-explorer-breadcrumb" class="file-explorer-breadcrumb">
+                            <span class="breadcrumb-label">Path</span>
+                            <span id="breadcrumb-path" class="breadcrumb-path">~</span>
+                        </div>
+                        <div id="file-explorer-list" class="file-explorer-list">Loading…</div>
+                    </article>
+                </section>
+
+                <section class="view" id="view-system">
+                    <article class="card">
+                        <header class="card-head"><h2>System</h2></header>
+                        <div id="system-info-content">Loading…</div>
+                    </article>
+>>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
                 </section>
             </main>
         </div>
@@ -535,6 +808,10 @@
         </div>
     </div>
 
+<<<<<<< HEAD
     <script src="/static/script.js?v=2.5.3"></script>
+=======
+    <script src="/static/script.js"></script>
+>>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
 </body>
 </html>
