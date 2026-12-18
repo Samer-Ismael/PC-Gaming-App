@@ -21,16 +21,30 @@ import time
 import webbrowser
 from pathlib import Path
 
-def _use_bundled_certificates() -> None:
-    """Point HTTPS at the certificate file shipped inside the packaged exe."""
-    if not getattr(sys, "frozen", False):
+def _use_windows_certificates() -> None:
+    """Write a CA bundle from the Windows store. The packaged certifi path is not a real file."""
+    if sys.platform != "win32":
         return
-    cafile = os.path.join(getattr(sys, "_MEIPASS", ""), "certifi", "cacert.pem")
-    if os.path.isfile(cafile):
-        os.environ["REQUESTS_CA_BUNDLE"] = cafile
-        os.environ["SSL_CERT_FILE"] = cafile
+    import base64
+    import ssl
+    import tempfile
 
-_use_bundled_certificates()
+    parts = []
+    for cert_bytes, encoding, _trust in ssl.enum_certificates("ROOT"):
+        if encoding != "x509_asn":
+            continue
+        b64 = base64.b64encode(cert_bytes).decode("ascii")
+        body = "\n".join(b64[i:i + 64] for i in range(0, len(b64), 64))
+        parts.append(f"-----BEGIN CERTIFICATE-----\n{body}\n-----END CERTIFICATE-----\n")
+    if not parts:
+        return
+    cafile = os.path.join(tempfile.gettempdir(), "pcgaming-cacert.pem")
+    with open(cafile, "w", encoding="ascii") as handle:
+        handle.write("".join(parts))
+    os.environ["REQUESTS_CA_BUNDLE"] = cafile
+    os.environ["SSL_CERT_FILE"] = cafile
+
+_use_windows_certificates()
 
 from config import (
     SERVER_HOST, SERVER_PORT, DEBUG, LIB_FOLDER,

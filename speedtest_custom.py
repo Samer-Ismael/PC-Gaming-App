@@ -10,16 +10,33 @@ import threading
 from typing import Dict, List, Optional
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-def _use_bundled_certificates() -> None:
-    """The packaged exe must use the certificate file extracted next to it."""
-    if not getattr(sys, "frozen", False):
+def _use_windows_certificates() -> None:
+    """Use the Windows certificate store when the packaged certifi file is missing."""
+    if sys.platform != "win32":
         return
-    cafile = os.path.join(getattr(sys, "_MEIPASS", ""), "certifi", "cacert.pem")
-    if os.path.isfile(cafile):
-        os.environ["REQUESTS_CA_BUNDLE"] = cafile
-        os.environ["SSL_CERT_FILE"] = cafile
+    existing = os.environ.get("REQUESTS_CA_BUNDLE")
+    if existing and os.path.isfile(existing):
+        return
+    import base64
+    import ssl
+    import tempfile
 
-_use_bundled_certificates()
+    parts = []
+    for cert_bytes, encoding, _trust in ssl.enum_certificates("ROOT"):
+        if encoding != "x509_asn":
+            continue
+        b64 = base64.b64encode(cert_bytes).decode("ascii")
+        body = "\n".join(b64[i:i + 64] for i in range(0, len(b64), 64))
+        parts.append(f"-----BEGIN CERTIFICATE-----\n{body}\n-----END CERTIFICATE-----\n")
+    if not parts:
+        return
+    cafile = os.path.join(tempfile.gettempdir(), "pcgaming-cacert.pem")
+    with open(cafile, "w", encoding="ascii") as handle:
+        handle.write("".join(parts))
+    os.environ["REQUESTS_CA_BUNDLE"] = cafile
+    os.environ["SSL_CERT_FILE"] = cafile
+
+_use_windows_certificates()
 
 _last_error = ""
 
