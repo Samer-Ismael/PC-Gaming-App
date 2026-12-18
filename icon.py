@@ -1,6 +1,6 @@
 icon_mapping = {
-    "System Sounds": "fas fa-desktop",
-    "chrome.exe": "fab fa-chrome",
+    "System Sounds": "desktop",
+    "chrome.exe": "globe",
     "msedge.exe": "fab fa-edge",
     "firefox.exe": "fab fa-firefox",
     "brave.exe": "fab fa-brave",  # Brave browser

@@ -12,6 +12,7 @@ import ctypes
 import webbrowser
 import threading
 import time
+from pathlib import Path
 
 from config import (
     SERVER_HOST, SERVER_PORT, DEBUG, LIB_FOLDER,
@@ -53,15 +54,34 @@ if DEBUG:
 
 # Import metric modules
 from gpu import get_gpu_metrics
-import cpu
+from cpu import get_cpu_metrics
 from ram import get_ram_metrics, clear_cache_mem
 from disk import get_disk_metrics, clear_temp_files
+from processes import get_top_processes, kill_process
 import updater
 import media
-import psutil
 from system_info import get_system_info
 from network_monitor import get_network_stats, get_active_connections
-# Try to import remote desktop module, handle gracefully if not available
+
+def _resource_dir() -> Path:
+    """App root in source; PyInstaller extract dir when frozen."""
+    if getattr(sys, 'frozen', False):
+        return Path(getattr(sys, '_MEIPASS', Path(sys.executable).parent))
+    return Path(__file__).resolve().parent
+
+
+_RES_DIR = _resource_dir()
+app = Flask(
+    __name__,
+    template_folder=str(_RES_DIR / 'templates'),
+    static_folder=str(_RES_DIR / 'static'),
+)
+
+# Setup logging before optional imports that may log
+logger = setup_logger('PCGamingApp')
+log = logging.getLogger('werkzeug')
+log.setLevel(logging.ERROR)
+
 try:
     from remote_desktop import (
         get_screen_frame, move_mouse, click_mouse, scroll_mouse,
@@ -71,14 +91,6 @@ try:
 except ImportError:
     REMOTE_DESKTOP_AVAILABLE = False
     logger.warning("Remote desktop module not available. Install pyautogui to enable remote desktop features.")
-
-# Initialize Flask app
-app = Flask(__name__)
-
-# Setup logging
-logger = setup_logger('PCGamingApp')
-log = logging.getLogger('werkzeug')
-log.setLevel(logging.ERROR)
 
 # Try to import speedtest, handle gracefully if not available or incompatible
 try:
@@ -132,10 +144,37 @@ def log_bad_requests(response):
 def index():
     """Main page route"""
     ip_address = get_ip_address()
-    return render_template("index.html", ip_address=ip_address, version=APP_VERSION)
+    return render_template(
+        "index.html",
+        ip_address=ip_address,
+        version=APP_VERSION,
+        hostname=socket.gethostname(),
+    )
 
 
 # ==================== METRICS ENDPOINTS ====================
+
+def _collect_all_metrics():
+    return {
+        'cpu': get_cpu_metrics(),
+        'ram': get_ram_metrics(),
+        'disk': get_disk_metrics(),
+        'gpu': get_gpu_metrics(),
+        'network': get_network_stats(),
+    }
+
+
+@app.route("/metrics/all")
+@handle_api_errors
+def all_metrics():
+    """Single poll for the dashboard — one hardware update, real I/O deltas."""
+    cached = metrics_cache.get('all')
+    if cached:
+        return jsonify(cached)
+    data = _collect_all_metrics()
+    metrics_cache.set('all', data)
+    return jsonify(data)
+
 
 @app.route("/metrics/cpu")
 @handle_api_errors
@@ -146,29 +185,16 @@ def cpu_metrics():
         return jsonify(cached)
     
     try:
-        cpu_usage = psutil.cpu_percent(interval=0.1)
-        cpu_freq = psutil.cpu_freq()
-        current = cpu_freq.current if cpu_freq else None
-        max_freq = cpu_freq.max if cpu_freq else None
-        
-        temperature = cpu.get_cpu_temperature_metrics()
-        
-        data = {
-            "usage": round(cpu_usage, 2),
-            "Frequency-curent": round(current, 2) if current else "N/A",
-            "Frequency-max": round(max_freq, 2) if max_freq else "N/A",
-            "temperature": temperature if temperature else "N/A",
-        }
-        
+        data = get_cpu_metrics()
         metrics_cache.set('cpu', data)
         return jsonify(data)
     except Exception as e:
         logger.error(f"Error fetching CPU metrics: {e}")
         return jsonify({
-            "usage": "Unavailable",
-            "Frequency-current": "Unavailable",
-            "Frequency-max": "Unavailable",
-            "temperature": "Unavailable",
+            "usage": None,
+            "frequency_mhz": None,
+            "frequency_base_mhz": None,
+            "temperature": None,
         }), 500
 
 
@@ -404,6 +430,34 @@ def clear_temp_files_route():
 
 
 # ==================== PROCESS MANAGER ENDPOINTS ====================
+
+@app.route('/processes', methods=['GET'])
+@handle_api_errors
+def processes_endpoint():
+    """Top processes by CPU or memory"""
+    sort_by = request.args.get('sort_by', 'cpu')
+    if sort_by not in ('cpu', 'memory'):
+        sort_by = 'cpu'
+    limit = int(request.args.get('limit', 12))
+    return jsonify({'processes': get_top_processes(limit=limit, sort_by=sort_by)})
+
+
+@app.route('/processes/kill', methods=['POST'])
+@handle_api_errors
+def kill_process_endpoint():
+    """End a process by PID"""
+    data = request.json or {}
+    pid = data.get('pid')
+    if pid is None:
+        return jsonify({'success': False, 'message': 'pid is required'}), 400
+    try:
+        pid = int(pid)
+    except (TypeError, ValueError):
+        return jsonify({'success': False, 'message': 'Invalid pid'}), 400
+    success, message = kill_process(pid)
+    status = 200 if success else 400
+    return jsonify({'success': success, 'message': message}), status
+
 
 # ==================== SYSTEM INFO ENDPOINTS ====================
 
@@ -1013,29 +1067,6 @@ if __name__ == "__main__":
                 
                 # When window closes, the daemon thread will be cleaned up automatically
                 logger.info("Window closed.")
-            
-            # Create Qt application
-            qt_app = QApplication(sys.argv)
-            qt_app.setApplicationName("PC Gaming Monitor")
-            
-            # Create web view window
-            browser = QWebEngineView()
-            browser.setWindowTitle("PC Gaming Monitor")
-            browser.resize(1400, 900)
-            browser.setMinimumSize(800, 600)
-            
-            # Load the URL after server is confirmed ready (use 127.0.0.1 explicitly)
-            url = QUrl(f'http://127.0.0.1:{SERVER_PORT}')
-            browser.load(url)
-            browser.show()
-            
-            logger.info(f"Opening application window at {url.toString()}...")
-            
-            # Run the Qt event loop (this blocks until window is closed)
-            qt_app.exec_()
-            
-            # When window closes, the daemon thread will be cleaned up automatically
-            logger.info("Window closed.")
             
         except ImportError as e:
             logger.warning(f"PyQt5 not available: {e}")
