@@ -2,18 +2,20 @@
 PC Gaming App - Main Flask Application
 Modernized backend with better error handling, structure, and performance
 """
+import ctypes
 import sys
 
-# The packaged app initializes COM as multithreaded. comtypes must use that
-# same mode, or importing audio support crashes on startup.
-sys.coinit_flags = 0
+# Qt and the audio library both need the main thread in single-threaded COM.
+# Set that before hardware or audio imports choose a different mode.
+sys.coinit_flags = 2  # COINIT_APARTMENTTHREADED
+if sys.platform == "win32":
+    ctypes.windll.ole32.CoInitializeEx(None, 2)
 
 from flask import Flask, Response, jsonify, render_template, request, send_from_directory
 from werkzeug.serving import WSGIRequestHandler
 import socket
 import logging
 import os
-import ctypes
 import webbrowser
 import threading
 import time

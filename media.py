@@ -1,7 +1,7 @@
 import sys
 
-# Match the COM mode already set by the packaged app before pycaw loads.
-sys.coinit_flags = 0
+# Same apartment mode as the main app, so this import does not switch COM.
+sys.coinit_flags = 2
 
 from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
 import ctypes
