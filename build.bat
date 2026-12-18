@@ -97,8 +97,13 @@ if exist "dist\Monitor.exe" (
     timeout /t 1 /nobreak >nul
 )
 
-REM Build using spec file
-python -m PyInstaller Monitor.spec
+REM Build using spec file, or fall back to build_exe.py
+if exist Monitor.spec (
+    python -m PyInstaller --noconfirm --clean Monitor.spec
+) else (
+    echo Monitor.spec not found. Building with build_exe.py...
+    python build_exe.py
+)
 
 if errorlevel 1 (
     echo.

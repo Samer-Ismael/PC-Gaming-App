@@ -1,137 +1,161 @@
 import os
-import sys
+import subprocess
+import json
 import ctypes
+import psutil
 
-# Try to import clr (pythonnet), handle gracefully if not available
-try:
-    import clr
-    CLR_AVAILABLE = True
-except ImportError:
-    CLR_AVAILABLE = False
-    print("Warning: pythonnet (clr) not available. CPU temperature monitoring will be limited.")
+from hardware_monitor import get_cpu_reading
 
-# Try to import wmi
 try:
     import wmi
     WMI_AVAILABLE = True
 except ImportError:
     WMI_AVAILABLE = False
-    print("Warning: WMI not available. Install with: pip install WMI")
 
-# Cache for WMI failure to avoid repeated errors
 _wmi_failed = False
 _wmi_error_logged = False
+_cpu_identity_cache = None
+
+psutil.cpu_percent(interval=None)
+
 
 def is_admin():
-    """Check if the script is running with administrator privileges."""
     try:
         return ctypes.windll.shell32.IsUserAnAdmin()
-    except:
+    except Exception:
         return False
 
-def run_as_admin():
-    """Restart the script with administrator privileges."""
-    script = sys.argv[0] 
-    params = " ".join(sys.argv[1:])  
-    
-    ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, f"{script} {params}", None, 1)
-    sys.exit()  
 
-# Admin check is now handled in Monitor.py
-# This module no longer requests admin privileges on import
+def _create_no_window():
+    if os.name == 'nt':
+        return getattr(subprocess, 'CREATE_NO_WINDOW', 0x08000000)
+    return 0
 
-dll_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib', 'OpenHardwareMonitorLib.dll')
 
-Hardware = None
-if CLR_AVAILABLE and os.path.exists(dll_path):
-    try:
-        clr.AddReference(dll_path)
-        from OpenHardwareMonitor import Hardware
-        print("OpenHardwareMonitor module loaded successfully!")
-    except Exception as e:
-        print(f"Warning: Could not load OpenHardwareMonitor DLL: {e}")
-        Hardware = None
-elif not CLR_AVAILABLE:
-    print("Warning: pythonnet not installed. Install with: pip install pythonnet")
-elif not os.path.exists(dll_path):
-    print(f"Warning: OpenHardwareMonitorLib.dll not found at {dll_path}")
+def _cpu_identity():
+    """CPU model and base clock. Cached — these do not change at runtime."""
+    global _cpu_identity_cache
+    if _cpu_identity_cache is not None:
+        return _cpu_identity_cache
 
-def get_cpu_temperature():
-    """Get CPU temperature using OpenHardwareMonitor."""
-    if not CLR_AVAILABLE or Hardware is None:
-        return None
-    
-    try:
-        hw = Hardware.Computer()
-        hw.CPUEnabled = True
-        hw.Open()
+    identity = {
+        'name': None,
+        'base_mhz': None,
+        'cores': psutil.cpu_count(logical=False),
+        'threads': psutil.cpu_count(logical=True),
+    }
 
-        cpu_temp = None
+    if WMI_AVAILABLE:
+        try:
+            for proc in wmi.WMI().Win32_Processor():
+                name = (proc.Name or '').strip()
+                if name:
+                    identity['name'] = name
+                if proc.MaxClockSpeed:
+                    identity['base_mhz'] = float(proc.MaxClockSpeed)
+                break
+        except Exception:
+            pass
 
-        for i in hw.Hardware:
-            i.Update() 
-            if i.HardwareType == Hardware.HardwareType.CPU:
-                for sensor in i.Sensors:
-                    if sensor.SensorType == Hardware.SensorType.Temperature:
-                        cpu_temp = sensor.Value
-                        break  
-            if cpu_temp is not None:
-                break  
+    if identity['name'] is None or identity['base_mhz'] is None:
+        try:
+            cmd = (
+                'Get-CimInstance Win32_Processor | '
+                'Select-Object -First 1 Name, MaxClockSpeed | ConvertTo-Json'
+            )
+            result = subprocess.run(
+                ['powershell', '-NoProfile', '-NonInteractive', '-Command', cmd],
+                capture_output=True,
+                text=True,
+                timeout=8,
+                creationflags=_create_no_window(),
+            )
+            if result.returncode == 0 and result.stdout.strip():
+                data = json.loads(result.stdout)
+                if isinstance(data, list):
+                    data = data[0] if data else {}
+                name = (data.get('Name') or '').strip()
+                if name and not identity['name']:
+                    identity['name'] = name
+                if data.get('MaxClockSpeed') and not identity['base_mhz']:
+                    identity['base_mhz'] = float(data['MaxClockSpeed'])
+        except Exception:
+            pass
 
-        return cpu_temp
-    except Exception as e:
-        # Only log error once to avoid spam
-        if not hasattr(get_cpu_temperature, '_error_logged'):
-            print(f"Error getting CPU temperature from OpenHardwareMonitor: {e}")
-            get_cpu_temperature._error_logged = True
-        return None
+    if not identity['name']:
+        ohm_name = get_cpu_reading().get('name')
+        identity['name'] = ohm_name or 'CPU'
+
+    _cpu_identity_cache = identity
+    return identity
+
 
 def get_cpu_temperature_wmi():
-    """Get CPU temperature using WMI as fallback."""
+    """ACPI thermal zone — last resort, often not package temp."""
     global _wmi_failed, _wmi_error_logged
-    
-    # If WMI already failed, don't try again
-    if _wmi_failed:
+    if _wmi_failed or not WMI_AVAILABLE:
         return None
-    
-    if not WMI_AVAILABLE:
-        return None
-    
     try:
-        w = wmi.WMI(namespace="root\\wmi")
-        temperature_info = w.MSAcpi_ThermalZoneTemperature()
-
-        if temperature_info:
-            for temp in temperature_info:
-                temp_celsius = (temp.CurrentTemperature / 10) - 273.15
-                return temp_celsius
+        w = wmi.WMI(namespace='root\\wmi')
+        zones = w.MSAcpi_ThermalZoneTemperature()
+        if zones:
+            return (zones[0].CurrentTemperature / 10.0) - 273.15
         return None
     except Exception as e:
-        # Mark WMI as failed and log error only once
         _wmi_failed = True
         if not _wmi_error_logged:
-            error_msg = str(e)
-            # Check if it's the common COM error
-            if "0x80041003" in error_msg or "COM Error" in error_msg:
-                print("Note: WMI temperature monitoring unavailable (requires specific hardware support).")
-            else:
-                print(f"Error retrieving CPU temperature from WMI: {e}")
+            msg = str(e)
+            if '0x80041003' not in msg and 'COM Error' not in msg:
+                print(f'Error retrieving CPU temperature from WMI: {e}')
             _wmi_error_logged = True
         return None
 
-def get_cpu_temperature_metrics():
-    """Get CPU temperature using available methods."""
-    # Try OpenHardwareMonitor first
-    cpu_temp = get_cpu_temperature()
 
-    if cpu_temp is not None:
-        return cpu_temp
-    
-    # Fallback to WMI (only if not already failed)
-    if not _wmi_failed:
-        cpu_temp_wmi = get_cpu_temperature_wmi()
-        if cpu_temp_wmi is not None:
-            return cpu_temp_wmi
-    
-    # If both fail, return unavailable message
-    return "Unavailable"
+def get_cpu_temperature_metrics():
+    reading = get_cpu_reading()
+    if reading.get('temperature') is not None:
+        return reading['temperature']
+    fallback = get_cpu_temperature_wmi()
+    if fallback is not None:
+        return round(fallback, 1)
+    return None
+
+
+def get_cpu_metrics():
+    identity = _cpu_identity()
+    reading = get_cpu_reading()
+
+    usage = psutil.cpu_percent(interval=None)
+    per_core = psutil.cpu_percent(interval=None, percpu=True)
+
+    freq = psutil.cpu_freq()
+    current_mhz = reading.get('clock_mhz')
+    if current_mhz is None and freq and freq.current:
+        current_mhz = round(freq.current, 0)
+
+    base_mhz = identity.get('base_mhz')
+    if base_mhz is None and freq and freq.max and freq.max > 0:
+        # On Windows freq.max is often equal to current. Only use it if it looks like a base clock.
+        if not current_mhz or abs(freq.max - current_mhz) > 50:
+            base_mhz = round(freq.max, 0)
+
+    temperature = reading.get('temperature')
+    if temperature is None:
+        temperature = get_cpu_temperature_wmi()
+        if temperature is not None:
+            temperature = round(temperature, 1)
+
+    return {
+        'usage': round(usage, 1) if usage is not None else None,
+        'per_core': [round(v, 1) for v in per_core] if per_core else [],
+        'frequency_mhz': current_mhz,
+        'frequency_base_mhz': base_mhz,
+        'temperature': temperature,
+        'name': identity.get('name'),
+        'cores': identity.get('cores'),
+        'threads': identity.get('threads'),
+        # Legacy keys so older clients still parse something
+        'Frequency-curent': current_mhz if current_mhz is not None else 'N/A',
+        'Frequency-current': current_mhz if current_mhz is not None else 'N/A',
+        'Frequency-max': base_mhz if base_mhz is not None else 'N/A',
+    }

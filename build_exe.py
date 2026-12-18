@@ -26,6 +26,8 @@ args = [
     '--hidden-import=pycaw',
     '--hidden-import=comtypes',
     '--hidden-import=OpenHardwareMonitor',
+    '--hidden-import=hardware_monitor',
+    '--hidden-import=processes',
     '--collect-all=pycaw',
     '--collect-all=comtypes',
     '--noconfirm',

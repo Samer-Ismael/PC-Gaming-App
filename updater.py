@@ -118,17 +118,16 @@ def update_app():
         return False
     
     # Determine the current executable path
-    if sys.frozen:
-        # Running as exe
+    frozen = getattr(sys, 'frozen', False)
+    if frozen:
         current_exe_path = sys.executable
         exe_dir = os.path.dirname(current_exe_path)
     else:
-        # Running as script
         current_exe_path = os.path.join(os.getcwd(), "Monitor.exe")
         exe_dir = os.getcwd()
     
     # If Monitor.exe doesn't exist in script mode, use the script path
-    if not os.path.exists(current_exe_path) and not sys.frozen:
+    if not os.path.exists(current_exe_path) and not frozen:
         current_exe_path = sys.executable
         exe_dir = os.path.dirname(current_exe_path)
     
