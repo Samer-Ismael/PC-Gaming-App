@@ -2,12 +2,17 @@
 PC Gaming App - Main Flask Application
 Modernized backend with better error handling, structure, and performance
 """
+import sys
+
+# The packaged app initializes COM as multithreaded. comtypes must use that
+# same mode, or importing audio support crashes on startup.
+sys.coinit_flags = 0
+
 from flask import Flask, Response, jsonify, render_template, request, send_from_directory
 from werkzeug.serving import WSGIRequestHandler
 import socket
 import logging
 import os
-import sys
 import ctypes
 import webbrowser
 import threading
