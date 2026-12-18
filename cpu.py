@@ -14,11 +14,7 @@ except ImportError:
 
 _wmi_failed = False
 _wmi_error_logged = False
-<<<<<<< HEAD
 _cpu_identity_cache = None
-=======
-_cpu_identity = None
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
 
 psutil.cpu_percent(interval=None)
 
@@ -38,15 +34,9 @@ def _create_no_window():
 
 def _cpu_identity():
     """CPU model and base clock. Cached — these do not change at runtime."""
-<<<<<<< HEAD
     global _cpu_identity_cache
     if _cpu_identity_cache is not None:
         return _cpu_identity_cache
-=======
-    global _cpu_identity
-    if _cpu_identity is not None:
-        return _cpu_identity
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
 
     identity = {
         'name': None,
@@ -96,11 +86,7 @@ def _cpu_identity():
         ohm_name = get_cpu_reading().get('name')
         identity['name'] = ohm_name or 'CPU'
 
-<<<<<<< HEAD
     _cpu_identity_cache = identity
-=======
-    _cpu_identity = identity
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
     return identity
 
 

@@ -74,12 +74,9 @@ app = Flask(
     template_folder=str(_RES_DIR / 'templates'),
     static_folder=str(_RES_DIR / 'static'),
 )
-<<<<<<< HEAD
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 app.jinja_env.auto_reload = True
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
-=======
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
 
 # Setup logging before optional imports that may log
 logger = setup_logger('PCGamingApp')

@@ -83,15 +83,12 @@ function hideStatus(id) {
     if (el) el.hidden = true;
 }
 
-<<<<<<< HEAD
 function esc(value) {
     return String(value ?? '').replace(/[&<>"']/g, ch => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[ch]));
 }
 
-=======
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
 function toast(message) {
     document.querySelectorAll('.toast').forEach(n => n.remove());
     const el = document.createElement('div');
@@ -165,29 +162,19 @@ function applyMetrics(data) {
     renderGauge($('gauge-disk'), disk.usage);
 
     setText('ov-cpu-name', cpu.name || 'CPU');
-<<<<<<< HEAD
     if ($('ov-cpu-name')) $('ov-cpu-name').title = cpu.name || '';
     setText('ov-cpu-temp', fmt(cpu.temperature, '°C', 1));
     setText('ov-cpu-freq', fmtClock(cpu.frequency_mhz));
     setText('ov-gpu-name', gpu.name || 'GPU');
     if ($('ov-gpu-name')) $('ov-gpu-name').title = gpu.name || '';
-=======
-    setText('ov-cpu-temp', fmt(cpu.temperature, '°C', 1));
-    setText('ov-cpu-freq', fmtClock(cpu.frequency_mhz));
-    setText('ov-gpu-name', gpu.name || 'GPU');
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
     setText('ov-gpu-temp', fmt(gpu.temperature, '°C', 1));
     setText('ov-gpu-mem', gpu.memory_used != null ? `${fmt(gpu.memory_used, 'MB', 0)} VRAM` : '—');
     setText('ov-ram-used', ram.used != null ? `${fmt(ram.used, 'GB', 1)} used` : '—');
     setText('ov-ram-avail', fmt(ram.available ?? ram.free, 'GB', 1));
     setText('ov-disk-label', disk.label ? `(${disk.label})` : '');
     setText('ov-disk-free', disk.free_space != null ? `${fmt(disk.free_space, 'GB', 1)} free` : '—');
-<<<<<<< HEAD
     setText('ov-disk-read', `${fmt(disk.read_mbs ?? disk.read_speed, 'MB/s', 1)} read`);
     setText('ov-disk-write', `${fmt(disk.write_mbs ?? disk.write_speed, 'MB/s', 1)} write`);
-=======
-    setText('ov-disk-rw', `${fmt(disk.read_mbs ?? disk.read_speed, 'MB/s', 1)} ↓  ${fmt(disk.write_mbs ?? disk.write_speed, 'MB/s', 1)} ↑`);
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
 
     setText('ov-net-down', fmt(net.download_mbps ?? net.download_speed_mbps, 'Mbps', 2));
     setText('ov-net-up', fmt(net.upload_mbps ?? net.upload_speed_mbps, 'Mbps', 2));
@@ -266,11 +253,7 @@ function renderDrives(drives) {
 }
 
 function pushSpark(down, up) {
-<<<<<<< HEAD
     const max = 72;
-=======
-    const max = 40;
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
     state.netHistory.down.push(num(down) ?? 0);
     state.netHistory.up.push(num(up) ?? 0);
     if (state.netHistory.down.length > max) state.netHistory.down.shift();
@@ -278,7 +261,6 @@ function pushSpark(down, up) {
     drawSpark();
 }
 
-<<<<<<< HEAD
 function rateLabel(v) {
     if (v >= 100) return `${Math.round(v)}`;
     if (v >= 10) return v.toFixed(1);
@@ -392,34 +374,6 @@ function drawSpark() {
         if (rect.width < 8 || rect.height < 8) return;
         drawSparkCanvas(canvas, down, up);
     });
-=======
-function drawSpark() {
-    const canvas = $('net-spark');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-    const down = state.netHistory.down;
-    const up = state.netHistory.up;
-    const peak = Math.max(0.1, ...down, ...up);
-    const plot = (series, color) => {
-        if (series.length < 2) return;
-        ctx.beginPath();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2;
-        series.forEach((v, i) => {
-            const x = (i / (maxLen(series) - 1)) * w;
-            const y = h - 6 - (v / peak) * (h - 12);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-    };
-    function maxLen(s) { return Math.max(s.length, 2); }
-    plot(down, '#5aa7ff');
-    plot(up, '#8b94ff');
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
 }
 
 async function pollMetrics() {
@@ -444,11 +398,7 @@ const processes = {
             <div class="proc-row">
                 <span class="name" title="${p.name} · PID ${p.pid}">${p.name}</span>
                 <span class="metrics">${fmt(p.cpu_percent, '%', 1)} CPU · ${fmt(p.memory_mb, 'MB', 0)}</span>
-<<<<<<< HEAD
                 ${canKill ? `<button class="kill-btn" data-pid="${p.pid}">End</button>` : ''}
-=======
-                ${canKill ? `<button class="kill-btn" data-pid="${p.pid}">End</button>` : `<span class="muted">${fmt(p.cpu_percent, '%', 0)}</span>`}
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
             </div>
         `).join('');
         container.querySelectorAll('.kill-btn').forEach(btn => {
@@ -498,7 +448,6 @@ const speedTest = {
 };
 
 const audio = {
-<<<<<<< HEAD
     signature: '',
     dragging: false,
     paintSlider(input) {
@@ -508,14 +457,10 @@ const audio = {
     },
     async updateControls() {
         if (this.dragging) return;
-=======
-    async updateControls() {
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
         const data = await api.fetchMetrics('/get_audio_sessions');
         const container = $('volume-controls-container');
         if (!container || !data) return;
         if (!data.sessions || !data.sessions.length) {
-<<<<<<< HEAD
             this.signature = '';
             container.innerHTML = '<p class="muted center">No active audio sessions</p>';
             return;
@@ -560,39 +505,6 @@ const audio = {
         await api.postRequest('/set_volume', { app_name: appName, level: muted ? 0.5 : 0 });
         this.signature = '';
         setTimeout(() => this.updateControls(), 280);
-=======
-            container.innerHTML = '<p class="muted center">No active audio sessions</p>';
-            return;
-        }
-        container.innerHTML = data.sessions.map(session => `
-            <div class="volume-buttons">
-                ${icon('volume')}
-                <span>${session.name}</span>
-                <span class="muted">${Math.round(session.volume || 0)}%</span>
-                <button data-app="${session.name}" data-delta="0.1" title="Louder">${icon('plus')}</button>
-                <button data-app="${session.name}" data-delta="-0.1" title="Quieter">${icon('minus')}</button>
-                <button data-app="${session.name}" data-mute="${session.muted ? '1' : '0'}" title="Mute">${icon(session.muted ? 'mute' : 'volume')}</button>
-            </div>
-        `).join('');
-        container.querySelectorAll('button[data-delta]').forEach(btn => {
-            btn.addEventListener('click', () => this.adjustVolume(btn.dataset.app, Number(btn.dataset.delta)));
-        });
-        container.querySelectorAll('button[data-mute]').forEach(btn => {
-            btn.addEventListener('click', () => this.toggleMute(btn.dataset.app, btn.dataset.mute === '1'));
-        });
-    },
-    async adjustVolume(appName, delta) {
-        const sessions = await api.fetchMetrics('/get_audio_sessions');
-        const session = sessions?.sessions?.find(s => s.name === appName);
-        if (!session) return;
-        const next = Math.max(0, Math.min(1, ((session.volume || 0) / 100) + delta));
-        await api.postRequest('/set_volume', { app_name: appName, level: next });
-        setTimeout(() => this.updateControls(), 250);
-    },
-    async toggleMute(appName, muted) {
-        await api.postRequest('/set_volume', { app_name: appName, level: muted ? 0.5 : 0 });
-        setTimeout(() => this.updateControls(), 250);
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
     }
 };
 
@@ -680,7 +592,6 @@ const systemInfo = {
         const box = $('system-info-content');
         if (!box) return;
         if (!data || data.error) {
-<<<<<<< HEAD
             box.innerHTML = '<article class="card"><p class="muted">Could not load system information.</p></article>';
             return;
         }
@@ -771,55 +682,6 @@ const systemInfo = {
     }
 };
 
-=======
-            box.innerHTML = '<p class="muted">Could not load system information.</p>';
-            return;
-        }
-        let html = '';
-        html += block('Computer', [
-            ['Name', data.hostname || data.network?.hostname],
-            ['OS', data.os ? `${data.os.system} ${data.os.release}` : null],
-            ['Architecture', data.os?.architecture]
-        ]);
-        html += block('CPU', [
-            ['Model', data.cpu?.model],
-            ['Cores', data.cpu ? `${data.cpu.physical_cores} physical / ${data.cpu.logical_cores} logical` : null],
-            ['Base clock', data.cpu?.max_frequency]
-        ]);
-        html += block('Memory', [
-            ['Installed', data.memory ? `${data.memory.total_gb} GB` : null],
-            ['Available', data.memory ? `${data.memory.available_gb} GB` : null]
-        ]);
-        if (data.motherboard) {
-            html += block('Motherboard', [
-                ['Manufacturer', data.motherboard.manufacturer],
-                ['Product', data.motherboard.product]
-            ]);
-        }
-        if (data.disk?.length) {
-            html += `<div class="sys-block"><h3>Storage</h3>${data.disk.map(d =>
-                `<div class="sys-row"><strong>${d.device}</strong> · ${d.fstype || ''} · ${d.used_gb} / ${d.total_gb} GB (${d.percent}%)</div>`
-            ).join('')}</div>`;
-        }
-        const ifaces = (data.network?.interfaces || []).filter(i => i.is_up);
-        if (ifaces.length) {
-            html += `<div class="sys-block"><h3>Network adapters</h3>${ifaces.map(i => {
-                const addr = (i.addresses || []).map(a => a.address).filter(Boolean).join(', ');
-                return `<div class="sys-row"><strong>${i.name}</strong> · ${i.speed}<div class="muted">${addr}</div></div>`;
-            }).join('')}</div>`;
-        }
-        box.innerHTML = html || '<p class="muted">No system information available</p>';
-    }
-};
-
-function block(title, rows) {
-    const body = rows.filter(r => r[1] && r[1] !== '—').map(([k, v]) =>
-        `<div class="stat-row"><span>${k}</span><strong>${v}</strong></div>`
-    ).join('');
-    return body ? `<div class="sys-block"><h3>${title}</h3>${body}</div>` : '';
-}
-
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
 const networkMonitor = {
     async loadConnections() {
         const data = await api.fetchMetrics('/network_connections?limit=20');
@@ -846,18 +708,13 @@ const fileExplorer = {
         const data = await api.fetchMetrics(`/files/list?path=${encodeURIComponent(path)}`);
         const list = $('file-explorer-list');
         if (!data || data.error) {
-<<<<<<< HEAD
             if (list) list.innerHTML = `<p class="muted">${esc(data?.error || 'Could not load files')}</p>`;
             setText('files-count', 'Unavailable');
-=======
-            if (list) list.innerHTML = `<p class="muted">${data?.error || 'Could not load files'}</p>`;
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
             return;
         }
         this.currentPath = data.path;
         const input = $('file-explorer-path');
         if (input) input.value = data.path;
-<<<<<<< HEAD
         this.renderBreadcrumb(data.path);
         this.render(data.items || []);
     },
@@ -928,27 +785,6 @@ const fileExplorer = {
                 <span class="file-meta-size">${item.is_dir ? '—' : this.formatSize(item.size)}</span>
                 <span class="file-meta-date">${this.formatDate(item.modified)}</span>
                 <span class="file-action">${item.is_dir ? 'Open' : 'Download'}</span>
-=======
-        const crumb = $('breadcrumb-path');
-        if (crumb) crumb.textContent = data.path;
-        this.render(data.items || []);
-    },
-    render(items) {
-        const container = $('file-explorer-list');
-        if (!container) return;
-        if (!items.length) {
-            container.innerHTML = '<p class="muted center">Empty folder</p>';
-            return;
-        }
-        container.innerHTML = items.map(item => `
-            <div class="file-explorer-item" data-path="${item.path.replace(/"/g, '&quot;')}" data-dir="${item.is_dir}">
-                ${icon(item.is_dir ? 'files' : 'file')}
-                <div class="file-explorer-item-info">
-                    <div class="file-explorer-item-name">${item.name}</div>
-                    <div class="file-explorer-item-details">${item.is_dir ? 'Folder' : this.formatSize(item.size)}</div>
-                </div>
-                ${icon(item.is_dir ? 'chevron' : 'download')}
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
             </div>
         `).join('');
         container.querySelectorAll('.file-explorer-item').forEach(el => {
@@ -959,18 +795,11 @@ const fileExplorer = {
         });
     },
     formatSize(bytes) {
-<<<<<<< HEAD
         const n = Number(bytes) || 0;
         if (n < 1024) return `${n} B`;
         if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
         if (n < 1024 * 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
         return `${(n / (1024 * 1024 * 1024)).toFixed(1)} GB`;
-=======
-        if (bytes < 1024) return `${bytes} B`;
-        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-        if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-        return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
     },
     download(filePath) {
         window.open(`/files/download?path=${encodeURIComponent(filePath)}`, '_blank');
@@ -980,14 +809,10 @@ const fileExplorer = {
         const parts = this.currentPath.split(/[/\\]/).filter(Boolean);
         if (parts.length <= 1) return this.load('~');
         parts.pop();
-<<<<<<< HEAD
         const parent = /^[A-Za-z]:$/.test(parts[0]) && parts.length === 1
             ? `${parts[0]}\\`
             : parts.join('\\');
         this.load(parent || '~');
-=======
-        this.load(parts.join('/') || '~');
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
     },
     goHome() { this.load('~'); }
 };
@@ -1005,7 +830,6 @@ const remoteDesktop = {
     touchpadActive: false,
     touchpadInterval: null,
     touchpadVelocity: { x: 0, y: 0 },
-<<<<<<< HEAD
     _loadingFrame: false,
     async start() {
         if (this.isActive) return;
@@ -1020,23 +844,11 @@ const remoteDesktop = {
         this.ctx = this.canvas.getContext('2d');
         this.currentMousePos = { x: this.screenSize.width / 2, y: this.screenSize.height / 2 };
         if ($('remote-idle')) $('remote-idle').hidden = true;
-=======
-    async start() {
-        if (this.isActive) return;
-        const sizeData = await api.fetchMetrics('/remote/screen_size');
-        if (sizeData) this.screenSize = { width: sizeData.width, height: sizeData.height };
-        this.canvas = $('remote-desktop-canvas');
-        if (!this.canvas) return toast('Canvas missing');
-        this.ctx = this.canvas.getContext('2d');
-        this.updateCanvasSize();
-        this.currentMousePos = { x: this.screenSize.width / 2, y: this.screenSize.height / 2 };
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
         $('remote-desktop-container').hidden = false;
         $('start-remote-desktop').hidden = true;
         $('stop-remote-desktop').hidden = false;
         this.isActive = true;
         this.updateStatus('Connected', '#3dd68c');
-<<<<<<< HEAD
         this.updateCanvasSize();
         requestAnimationFrame(() => {
             this.updateCanvasSize();
@@ -1046,12 +858,6 @@ const remoteDesktop = {
         this.streamInterval = setInterval(() => this.updateFrame(), 200);
         this.cursorUpdateInterval = setInterval(() => this.updateCursorPosition(), 100);
         this.setupEventListeners();
-=======
-        this.streamInterval = setInterval(() => this.updateFrame(), 100);
-        this.cursorUpdateInterval = setInterval(() => this.updateCursorPosition(), 100);
-        this.setupEventListeners();
-        this.drawCursorIndicator();
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
     },
     stop() {
         if (!this.isActive) return;
@@ -1061,16 +867,12 @@ const remoteDesktop = {
         clearInterval(this.touchpadInterval);
         this.streamInterval = this.cursorUpdateInterval = this.touchpadInterval = null;
         $('remote-desktop-container').hidden = true;
-<<<<<<< HEAD
         if ($('remote-idle')) $('remote-idle').hidden = false;
-=======
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
         $('start-remote-desktop').hidden = false;
         $('stop-remote-desktop').hidden = true;
         this.updateStatus('Disconnected', '#f07178');
     },
     async updateFrame() {
-<<<<<<< HEAD
         if (!this.isActive || this._loadingFrame || !this.canvas?.width) return;
         this._loadingFrame = true;
         const img = new Image();
@@ -1082,47 +884,22 @@ const remoteDesktop = {
         };
         img.onerror = () => { this._loadingFrame = false; };
         img.src = '/remote/frame?t=' + Date.now();
-=======
-        if (!this.isActive) return;
-        const data = await api.fetchMetrics('/remote/frame');
-        if (!data?.image) return;
-        const img = new Image();
-        img.onload = () => {
-            if (!this.ctx || !this.canvas) return;
-            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-            this.ctx.drawImage(img, 0, 0, this.canvas.width, this.canvas.height);
-            this.drawCursorIndicator();
-        };
-        img.src = 'data:image/png;base64,' + data.image;
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
     },
     updateCanvasSize() {
         if (!this.canvas) return;
         const container = $('remote-desktop-viewer');
-<<<<<<< HEAD
         const maxWidth = Math.max(container?.clientWidth || 0, 1);
         if (maxWidth < 8) return;
-=======
-        const maxWidth = container ? container.clientWidth : 800;
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
         const maxHeight = Math.min(window.innerHeight * 0.55, 720);
         const aspect = this.screenSize.width / this.screenSize.height;
         let width = maxWidth;
         let height = width / aspect;
         if (height > maxHeight) { height = maxHeight; width = height * aspect; }
-<<<<<<< HEAD
         this.canvas.width = Math.round(width);
         this.canvas.height = Math.round(height);
         this.scale = this.canvas.width / this.screenSize.width;
         this.scaleX = this.screenSize.width / this.canvas.width;
         this.scaleY = this.screenSize.height / this.canvas.height;
-=======
-        this.canvas.width = width;
-        this.canvas.height = height;
-        this.scale = width / this.screenSize.width;
-        this.scaleX = this.screenSize.width / width;
-        this.scaleY = this.screenSize.height / height;
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
     },
     setupEventListeners() {
         if (!this.canvas || this._bound) return;
@@ -1253,14 +1030,9 @@ const remoteDesktop = {
     },
     getCanvasCoordinates(e) {
         const rect = this.canvas.getBoundingClientRect();
-<<<<<<< HEAD
         if (!rect.width || !rect.height) return { x: 0, y: 0 };
         const x = Math.round((e.clientX - rect.left) * (this.screenSize.width / rect.width));
         const y = Math.round((e.clientY - rect.top) * (this.screenSize.height / rect.height));
-=======
-        const x = Math.round((e.clientX - rect.left) * this.scaleX);
-        const y = Math.round((e.clientY - rect.top) * this.scaleY);
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
         return {
             x: Math.max(0, Math.min(this.screenSize.width, x)),
             y: Math.max(0, Math.min(this.screenSize.height, y))
@@ -1364,15 +1136,11 @@ function showView(name) {
     if (name === 'system') systemInfo.load();
     if (name === 'files') fileExplorer.load(fileExplorer.currentPath);
     if (name === 'processes') processes.load();
-<<<<<<< HEAD
     if (name === 'overview' || name === 'network') requestAnimationFrame(() => drawSpark());
     if (name === 'network') networkMonitor.loadConnections();
     if (name === 'remote' && remoteDesktop.isActive) {
         requestAnimationFrame(() => remoteDesktop.updateCanvasSize());
     }
-=======
-    if (name === 'network') networkMonitor.loadConnections();
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
 }
 
 function copyLan() {
@@ -1478,11 +1246,8 @@ document.addEventListener('DOMContentLoaded', () => {
     fileExplorer.load('~');
     networkMonitor.loadConnections();
 
-<<<<<<< HEAD
     window.addEventListener('resize', () => drawSpark());
 
-=======
->>>>>>> 27e15a09d2d276a11ec7d92413f05b67342f8267
     setInterval(pollMetrics, CONFIG.METRICS_UPDATE_INTERVAL);
     setInterval(() => processes.load(), CONFIG.PROCESS_INTERVAL);
     setInterval(() => audio.updateControls(), CONFIG.AUDIO_UPDATE_INTERVAL);
