@@ -16,10 +16,21 @@ from werkzeug.serving import WSGIRequestHandler
 import socket
 import logging
 import os
-import webbrowser
 import threading
 import time
+import webbrowser
 from pathlib import Path
+
+def _use_bundled_certificates() -> None:
+    """Point HTTPS at the certificate file shipped inside the packaged exe."""
+    if not getattr(sys, "frozen", False):
+        return
+    cafile = os.path.join(getattr(sys, "_MEIPASS", ""), "certifi", "cacert.pem")
+    if os.path.isfile(cafile):
+        os.environ["REQUESTS_CA_BUNDLE"] = cafile
+        os.environ["SSL_CERT_FILE"] = cafile
+
+_use_bundled_certificates()
 
 from config import (
     SERVER_HOST, SERVER_PORT, DEBUG, LIB_FOLDER,
@@ -289,8 +300,10 @@ def speed_test_endpoint():
         results = run_speed_test()
         
         if results["download_speed"] == 0 and results["upload_speed"] == 0:
+            detail = (results.get("error") or "Please check your internet connection and try again.")
+            logger.error(f"Speed test returned no throughput: {detail}")
             return jsonify({
-                "error": "Speed test failed. Please check your internet connection and try again.",
+                "error": f"Speed test failed. {detail}",
                 "available": True
             }), 500
         

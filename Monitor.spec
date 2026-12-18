@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 from pathlib import Path
-from PyInstaller.utils.hooks import collect_all
+from PyInstaller.utils.hooks import collect_all, collect_data_files
 
 spec_root = Path(SPECPATH)
 
@@ -29,6 +29,8 @@ hiddenimports = [
     'config',
     'psutil',
     'requests',
+    'certifi',
+    'urllib3',
     'pyautogui',
     'PIL',
     'win32api',
@@ -43,6 +45,8 @@ hiddenimports = [
     'werkzeug',
     'jinja2',
 ]
+
+datas += collect_data_files('certifi')
 
 for folder in ('templates', 'static', 'lib', 'utils'):
     path = spec_root / folder

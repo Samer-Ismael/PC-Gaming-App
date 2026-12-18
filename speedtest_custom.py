@@ -2,11 +2,30 @@
 Custom speed test implementation using HTTP requests
 Designed to give results similar to speedtest.net
 """
+import os
+import sys
 import time
 import requests
 import threading
 from typing import Dict, List, Optional
 from concurrent.futures import ThreadPoolExecutor, as_completed
+
+def _use_bundled_certificates() -> None:
+    """The packaged exe must use the certificate file extracted next to it."""
+    if not getattr(sys, "frozen", False):
+        return
+    cafile = os.path.join(getattr(sys, "_MEIPASS", ""), "certifi", "cacert.pem")
+    if os.path.isfile(cafile):
+        os.environ["REQUESTS_CA_BUNDLE"] = cafile
+        os.environ["SSL_CERT_FILE"] = cafile
+
+_use_bundled_certificates()
+
+_last_error = ""
+
+def _note_error(exc: Exception) -> None:
+    global _last_error
+    _last_error = str(exc)
 
 # Speed test servers (similar to speedtest.net approach)
 TEST_SERVERS = [
@@ -51,6 +70,7 @@ def download_chunk(url: str, chunk_size: int = 1024 * 1024, duration: float = 10
             return speed_mbps, downloaded, elapsed
         return 0.0, 0, elapsed
     except Exception as e:
+        _note_error(e)
         return 0.0, 0, 0
 
 def test_download_speed_advanced(duration: float = 10.0) -> float:
@@ -91,7 +111,7 @@ def test_download_speed_advanced(duration: float = 10.0) -> float:
         
         return 0.0
     except Exception as e:
-        print(f"Download test error: {e}")
+        _note_error(e)
         return 0.0
 
 def test_upload_speed_advanced(data_size_mb: float = 10.0) -> float:
@@ -126,14 +146,15 @@ def test_upload_speed_advanced(data_size_mb: float = 10.0) -> float:
                     if speed_mbps > 0:
                         speeds.append(speed_mbps)
                         break  # One successful test is enough
-            except Exception:
+            except Exception as e:
+                _note_error(e)
                 continue
         
         if speeds:
             return speeds[0]
         return 0.0
     except Exception as e:
-        print(f"Upload test error: {e}")
+        _note_error(e)
         return 0.0
 
 def test_ping_http(host: str = "8.8.8.8") -> float:
@@ -200,31 +221,28 @@ def run_speed_test() -> Dict[str, float]:
     Run a complete speed test similar to speedtest.net.
     Returns dict with download_speed, upload_speed, and ping.
     """
+    global _last_error
+    _last_error = ""
     results = {
         "download_speed": 0.0,
         "upload_speed": 0.0,
-        "ping": 0.0
+        "ping": 0.0,
+        "error": "",
     }
     
     try:
-        # Test ping first (fastest, ~1 second)
-        print("Testing ping...")
         ping_result = test_ping_cloudflare()
         if ping_result == 0:
             ping_result = test_ping_http()
         results["ping"] = ping_result
         
-        # Test download speed (takes ~10 seconds)
-        print("Testing download speed...")
         download_speed = test_download_speed_advanced(duration=10.0)
         results["download_speed"] = download_speed
         
-        # Test upload speed (takes ~5-10 seconds depending on connection)
-        print("Testing upload speed...")
         upload_speed = test_upload_speed_advanced(data_size_mb=5.0)
         results["upload_speed"] = upload_speed
-        
+        results["error"] = _last_error
         return results
     except Exception as e:
-        print(f"Error in speed test: {e}")
+        results["error"] = str(e)
         return results
